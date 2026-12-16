@@ -1,0 +1,43 @@
+module Utilities.ClockGenerator;
+import MHG.Delayer as Delayer;
+import MHG.AndGate as AndGate;
+import MHG.Inverter as Inverter;
+import MHG.Relay as Relay;
+import MHG.Buffer as Buffer;
+
+// Purpose of this - generate a clock that is full of single tick edges
+
+port in Enable: bit;
+port out Clock: bit;
+
+signal PositiveEnd: bit;
+signal NegativeEnd: bit;
+signal ToSend: bit;
+signal BeingSent: bit;
+
+INV: Inverter(
+    In := PositiveEnd,
+    Out := NegativeEnd
+);
+
+// TODO: Find maximum clock frequency
+DEL: Delayer<Delay := 10>(
+    In := NegativeEnd,
+    Out := PositiveEnd
+);
+
+AND: AndGate<InputCount := 2>(
+    In := NegativeEnd .. PositiveEnd,
+    Out := ToSend
+);
+
+REL: Relay(
+    A := ToSend,
+    Gate := Enable,
+    B := BeingSent
+);
+
+BUF: Buffer(
+    In := BeingSent,
+    Out := Clock
+);

@@ -1,0 +1,34 @@
+module Utilities.Incrementer8;
+import MHG.Inverter as Inv;
+import MHG.Relay as Rel;
+import MHG.XorGate as Xor;
+// Again basing this off of an instant carry adder
+
+port in In: bit[7:0];
+port out Out: bit[7:0];
+
+signal Carry: bit[6:0];
+
+// Bit 0 is the not of Bit 1
+B0: Inv( In := In[0], Out := Out[0] );
+Carry[0] := In[0];
+
+B1: Xor( A := Carry[0], B := In[1], Out := Out[1] );
+C1: Rel( A := Carry[0], Gate := In[1], B := Carry[1] );
+
+B2: Xor( A := Carry[1], B := In[2], Out := Out[2] );
+C2: Rel( A := Carry[1], Gate := In[2], B := Carry[2] );
+
+B3: Xor( A := Carry[2], B := In[3], Out := Out[3] );
+C3: Rel( A := Carry[2], Gate := In[3], B := Carry[3] );
+
+B4: Xor( A := Carry[3], B := In[4], Out := Out[4] );
+C4: Rel( A := Carry[3], Gate := In[4], B := Carry[4] );
+
+B5: Xor( A := Carry[4], B := In[5], Out := Out[5] );
+C5: Rel( A := Carry[4], Gate := In[5], B := Carry[5] );
+
+B6: Xor( A := Carry[5], B := In[6], Out := Out[6] );
+C6: Rel( A := Carry[5], Gate := In[6], B := Carry[6] );
+
+B7: Xor( A := Carry[6], B := In[7], Out := Out[7] );

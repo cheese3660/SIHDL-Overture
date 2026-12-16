@@ -1,0 +1,42 @@
+module Alu.Control;
+import Utilities.Decoder3 as D3;
+import MHG.FastBuffer as FB;
+// This implements the controller for the ALU - specifically driving all the control ports from an opcode
+port in Op: bit[2:0];
+
+port out SumEnable: bit;
+port out XorEnable: bit;
+port out AndEnable: bit;
+port out NegateB: bit;
+port out NegateOut: bit;
+port out CarryIn: bit;
+
+signal Or: bit;
+signal Nand: bit;
+signal Nor: bit;
+signal And: bit;
+signal Add: bit;
+signal Sub: bit;
+
+
+// First lets decode it into a bunch of signals
+Decode: D3(
+    Selection := Op,
+    Out := * .. (Sub .. Add .. And .. Nor .. Nand .. Or)
+);
+
+
+// We can directly tie these to the sub command
+CarryIn := Sub;
+NegateB := Sub;
+
+AddToSum: FB( In := Add, Out := SumEnable );
+SubToSum: FB( In := Sub, Out := SumEnable );
+AndToAnd: FB( In := And, Out := AndEnable );
+NorToAnd: FB( In := Nor, Out := AndEnable );
+NorToXor: FB( In := Nor, Out := XorEnable );
+NorToNeg: FB( In := Nor, Out := NegateOut );
+NandToAnd: FB( In := Nand, Out := AndEnable );
+NandToNeg: FB( In := Nand, Out := NegateOut );
+OrToAnd: FB( In := Or, Out := AndEnable );
+OrToXor: FB( In := Or, Out := XorEnable );

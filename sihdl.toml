@@ -1,0 +1,27 @@
+
+[source]
+include = ["src/**/**.sihdl"]
+exclude = []
+
+[options]
+world_type="Vanilla"
+
+[targets.main]
+module="Main"
+target_type="World"
+output="./main.logicworld"
+
+[targets.alu]
+module="Alu.Alu"
+target_type="World"
+output="./alu.logicworld"
+
+[targets.decoder]
+module="Utilities.Decoder3"
+target_type="World"
+output="./decoder.logicworld"
+
+[targets.registers]
+module="Memory.RegisterFile"
+target_type="World"
+output="./registers.logicworld"

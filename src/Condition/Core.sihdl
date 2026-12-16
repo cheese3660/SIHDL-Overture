@@ -1,0 +1,93 @@
+module Condition.Core;
+import MHG.Buffer as Buf;
+import MHG.Inverter as Inv;
+// This implements the core of the condition operation
+// It needs to output the following
+// - Bit 0: Never on
+// - Bit 1: Always on
+// - Bit 2: V == 0
+// - Bit 3: V != 0
+// - Bit 4: V  < 0
+// - Bit 5: V >= 0
+// - Bit 6: V <= 0
+// - Bit 7: V  > 0
+
+
+port in V: bit[7:0];
+port out C: bit[7:0];
+
+// First we do a quick setting of the lowest bits as described
+C[1:0] := b'10';
+
+// Alright, and now time for the 2 zero / not zero outputs
+
+signal ZeroIn: bit;
+signal Ltz := C[4];
+signal Ltez := C[6];
+
+ZB0: Buf(
+    In := V[0],
+    Out => ZeroIn,
+    Out => C[3]
+);
+
+ZB1: Buf(
+    In := V[1],
+    Out => ZeroIn,
+    Out => C[3]
+);
+
+ZB2: Buf(
+    In := V[2],
+    Out => ZeroIn,
+    Out => C[3]
+);
+
+ZB3: Buf(
+    In := V[3],
+    Out => ZeroIn,
+    Out => C[3]
+);
+
+ZB4: Buf(
+    In := V[4],
+    Out => ZeroIn,
+    Out => C[3]
+);
+
+ZB5: Buf(
+    In := V[5],
+    Out => ZeroIn,
+    Out => C[3]
+);
+
+ZB6: Buf(
+    In := V[6],
+    Out => ZeroIn,
+    Out => C[3]
+);
+
+ZB7: Buf(
+    In := V[7],
+    Out => ZeroIn,
+    // This is the sign bit, so the following outputs are driven high intrinsically by this
+    Out => Ltz,
+    Out => Ltez,
+    Out => C[3]
+);
+
+ZInv: Inv(
+    In := ZeroIn,
+    Out => C[2],
+    Out => Ltez
+);
+
+LtzInv: Inv(
+    In := Ltz,
+    Out := C[5]
+);
+
+LtezInv: Inv(
+    In := Ltez,
+    Out := C[7]
+);

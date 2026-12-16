@@ -1,0 +1,65 @@
+module Memory.Register8;
+// Very simple - an 8 bit register,
+import MHG.DLatch as DLatch;
+import MHG.Relay as Relay;
+
+port in  In: bit[7:0];
+port out Out: bit[7:0];
+port in WE: bit;
+port in Clock: bit;
+
+signal GatedClock: bit;
+
+GateClock: Relay(
+    A := Clock,
+    Gate := WE,
+    B := GatedClock
+);
+
+D0: DLatch(
+    In := In[0],
+    Write := GatedClock,
+    Out := Out[0]
+);
+
+D1: DLatch(
+    In := In[1],
+    Write := GatedClock,
+    Out := Out[1]
+);
+
+D2: DLatch(
+    In := In[2],
+    Write := GatedClock,
+    Out := Out[2]
+);
+
+D3: DLatch(
+    In := In[3],
+    Write := GatedClock,
+    Out := Out[3]
+);
+
+D4: DLatch(
+    In := In[4],
+    Write := GatedClock,
+    Out := Out[4]
+);
+
+D5: DLatch(
+    In := In[5],
+    Write := GatedClock,
+    Out := Out[5]
+);
+
+D6: DLatch(
+    In := In[6],
+    Write := GatedClock,
+    Out := Out[6]
+);
+
+D7: DLatch(
+    In := In[7],
+    Write := GatedClock,
+    Out := Out[7]
+);

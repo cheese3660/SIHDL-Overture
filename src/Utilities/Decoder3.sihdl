@@ -1,0 +1,75 @@
+// This is a general 3 bit decoder
+module Utilities.Decoder3;
+import MHG.Inverter as Inv;
+import MHG.Buffer as Buf;
+
+port in Selection: bit[2:0];
+port out Out: bit[7:0];
+
+signal Zero: bit;
+signal One: bit;
+signal Two: bit;
+signal Three: bit;
+signal Four: bit;
+signal Five: bit;
+signal Six: bit;
+signal Seven: bit;
+
+// Alright let's set up the buffers/inverters
+N0: Buf(
+    In := Selection[0],
+    // And use our fancy new multi-out pins
+    Out => Zero,
+    Out => Two,
+    Out => Four,
+    Out => Six
+);
+
+Y0: Inv(
+    In := Selection[0],
+    Out => One,
+    Out => Three,
+    Out => Five,
+    Out => Seven
+);
+
+N1: Buf(
+    In := Selection[1],
+    Out => Zero,
+    Out => One,
+    Out => Four,
+    Out => Five
+);
+
+Y1: Inv(
+    In := Selection[1],
+    Out => Two,
+    Out => Three,
+    Out => Six,
+    Out => Seven
+);
+
+N2: Buf(
+    In := Selection[2],
+    Out => Zero,
+    Out => One,
+    Out => Two,
+    Out => Three
+);
+
+Y2: Inv(
+    In := Selection[2],
+    Out => Four,
+    Out => Five,
+    Out => Six,
+    Out => Seven
+);
+
+O0: Inv( In := Zero, Out := Out[0] );
+O1: Inv( In := One, Out := Out[1] );
+O2: Inv( In := Two, Out := Out[2] );
+O3: Inv( In := Three, Out := Out[3] );
+O4: Inv( In := Four, Out := Out[4] );
+O5: Inv( In := Five, Out := Out[5] );
+O6: Inv( In := Six, Out := Out[6] );
+O7: Inv( In := Seven, Out := Out[7] );

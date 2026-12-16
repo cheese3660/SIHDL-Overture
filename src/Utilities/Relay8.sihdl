@@ -1,0 +1,16 @@
+module Utilities.Relay8;
+
+import MHG.Relay as R;
+
+port inout A: bit[7:0];
+port in Gate: bit;
+port inout B: bit[7:0];
+
+R0: R( A := A[0], Gate := Gate, B := B[0] );
+R1: R( A := A[1], Gate := Gate, B := B[1] );
+R2: R( A := A[2], Gate := Gate, B := B[2] );
+R3: R( A := A[3], Gate := Gate, B := B[3] );
+R4: R( A := A[4], Gate := Gate, B := B[4] );
+R5: R( A := A[5], Gate := Gate, B := B[5] );
+R6: R( A := A[6], Gate := Gate, B := B[6] );
+R7: R( A := A[7], Gate := Gate, B := B[7] );

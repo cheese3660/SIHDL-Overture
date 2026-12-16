@@ -1,0 +1,115 @@
+module Main;
+import Alu.Alu as Alu;
+import Condition.Condition as Condition;
+import Memory.RegisterFile as RegisterFile;
+import Memory.Counter8 as Counter8;
+import Utilities.ClockGenerator as ClockGenerator;
+import Utilities.EdgeDetector as EdgeDetector;
+import Utilities.InstructionDecoder as Decoder;
+import MHG.Inverter as Inv;
+import MHG.Buffer as Buf;
+import MHG.Relay as Rel;
+
+
+
+port in Enable: bit;
+port in Reset: bit;
+port in Step: bit;
+
+port in IoIn: bit[7:0];
+port in InstructionIn: bit[7:0];
+port out IoOut: bit[7:0];
+port out InstructionAddr: bit[7:0];
+port out IoRead: bit;
+port out IoWrite: bit;
+
+// First let's set up the clock/reset circuitry for later
+signal NReset: bit;
+signal SReset: bit;
+signal UngatedClock: bit;
+signal Clock: bit;
+
+NegReset: Inv( In := Reset, Out := NReset );
+DelReset: Buf( In := Reset, Out := SReset );
+
+DetectStep: EdgeDetector( In := Step, Out := UngatedClock );
+EnabledClock: ClockGenerator( Enable := Enable, Clock := UngatedClock );
+
+GateClock: Rel( A := UngatedClock, Gate := NReset, B := Clock );
+
+// Now let's wire up all the components we have so far
+signal AluA: bit[7:0];
+signal AluB: bit[7:0];
+signal AluOut: bit[7:0];
+signal AluOp: bit[2:0];
+
+Alu: Alu(
+    A := AluA,
+    B := AluB,
+    Out := AluOut,
+    Op := AluOp
+);
+
+signal ConditionIn: bit[7:0];
+signal ConditionOp: bit[2:0];
+signal ConditionSet: bit;
+
+Condition: Condition(
+    V := ConditionIn,
+    O := ConditionOp,
+    R := ConditionSet
+);
+
+signal Load: bit;
+signal Condition: bit;
+signal JumpLocation: bit[7:0];
+
+LoadRelay: Rel(A := ConditionSet, Gate := Condition, B := Load);
+
+PC: Counter8(
+    In := JumpLocation,
+    Out := InstructionAddr,
+    Load := Load,
+    Clock := Clock,
+    Reset := SReset
+);
+
+signal ImmediateIn: bit[5:0];
+signal Copy: bit;
+signal CopySrc: bit[2:0];
+signal CopyDst: bit[2:0];
+signal Immediate: bit;
+signal Alu: bit;
+
+Decoder: Decoder(
+    Instruction := InstructionIn,
+    Immediate := Immediate,
+    ImmediateData := ImmediateIn,
+    Copy := Copy,
+    CopySrc := CopySrc,
+    CopyDst := CopyDst,
+    Alu := Alu,
+    AluOp := AluOp,
+    Condition := Condition,
+    ConditionOp := ConditionOp
+);
+
+RegisterFile: RegisterFile(
+    ImmediateIn := ImmediateIn,
+    AluIn := AluOut,
+    IOIn := IoIn,
+    Clock := Clock,
+    Copy := Copy,
+    Immediate := Immediate,
+    Alu := Alu,
+    Reset := SReset,
+    CopySrc := CopySrc,
+    CopyDst := CopyDst,
+    R0Out := JumpLocation,
+    R1Out := AluA,
+    R2Out := AluB,
+    R3Out := ConditionIn,
+    IOOut := IoOut,
+    IORead := IoRead,
+    IOWrite := IoWrite,
+);

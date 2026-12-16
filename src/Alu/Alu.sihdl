@@ -1,0 +1,37 @@
+module Alu.Alu;
+import Alu.Alu8 as Core;
+import Alu.Control as Control;
+
+port in A: bit[7:0];
+port in B: bit[7:0];
+port in Op: bit[2:0];
+port out Out: bit[7:0];
+
+signal SumEnable: bit;
+signal XorEnable: bit;
+signal AndEnable: bit;
+signal NegateB: bit;
+signal NegateOut: bit;
+signal CarryIn: bit;
+
+Control: Control(
+    Op := Op,
+    SumEnable := SumEnable,
+    XorEnable := XorEnable,
+    AndEnable := AndEnable,
+    NegateB := NegateB,
+    NegateOut := NegateOut,
+    CarryIn := CarryIn
+);
+
+Core: Core(
+    A := A,
+    B := B,
+    Out := Out,
+    SumEnable := SumEnable,
+    XorEnable := XorEnable,
+    AndEnable := AndEnable,
+    NegateB := NegateB,
+    NegateOut := NegateOut,
+    CarryIn := CarryIn
+);

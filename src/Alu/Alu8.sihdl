@@ -1,0 +1,126 @@
+module Alu.Alu8;
+import Alu.Alu1 as Alu1;
+
+// Data ports
+port in A: bit[7:0];
+port in B: bit[7:0];
+port out Out: bit[7:0];
+
+// Control ports
+port in SumEnable: bit;
+port in XorEnable: bit;
+port in AndEnable: bit;
+
+port in NegateB: bit;
+port in NegateOut: bit;
+port in CarryIn: bit;
+
+
+signal Carry: bit[7:0];
+
+Carry[0] := CarryIn;
+
+ALU0: Alu1(
+    A := A[0],
+    B := B[0],
+    Ci := Carry[0],
+    Co := Carry[1],
+    Out := Out[0],
+    SumEnable := SumEnable,
+    XorEnable := XorEnable,
+    AndEnable := AndEnable,
+    NegateB := NegateB,
+    NegateOut := NegateOut
+);
+
+ALU1: Alu1(
+    A := A[1],
+    B := B[1],
+    Ci := Carry[1],
+    Co := Carry[2],
+    Out := Out[1],
+    SumEnable := SumEnable,
+    XorEnable := XorEnable,
+    AndEnable := AndEnable,
+    NegateB := NegateB,
+    NegateOut := NegateOut
+);
+
+ALU2: Alu1(
+    A := A[2],
+    B := B[2],
+    Ci := Carry[2],
+    Co := Carry[3],
+    Out := Out[2],
+    SumEnable := SumEnable,
+    XorEnable := XorEnable,
+    AndEnable := AndEnable,
+    NegateB := NegateB,
+    NegateOut := NegateOut
+);
+
+
+ALU3: Alu1(
+    A := A[3],
+    B := B[3],
+    Ci := Carry[3],
+    Co := Carry[4],
+    Out := Out[3],
+    SumEnable := SumEnable,
+    XorEnable := XorEnable,
+    AndEnable := AndEnable,
+    NegateB := NegateB,
+    NegateOut := NegateOut
+);
+
+ALU4: Alu1(
+    A := A[4],
+    B := B[4],
+    Ci := Carry[4],
+    Co := Carry[5],
+    Out := Out[4],
+    SumEnable := SumEnable,
+    XorEnable := XorEnable,
+    AndEnable := AndEnable,
+    NegateB := NegateB,
+    NegateOut := NegateOut
+);
+
+ALU5: Alu1(
+    A := A[5],
+    B := B[5],
+    Ci := Carry[5],
+    Co := Carry[6],
+    Out := Out[5],
+    SumEnable := SumEnable,
+    XorEnable := XorEnable,
+    AndEnable := AndEnable,
+    NegateB := NegateB,
+    NegateOut := NegateOut
+);
+
+ALU6: Alu1(
+    A := A[6],
+    B := B[6],
+    Ci := Carry[6],
+    Co := Carry[7],
+    Out := Out[6],
+    SumEnable := SumEnable,
+    XorEnable := XorEnable,
+    AndEnable := AndEnable,
+    NegateB := NegateB,
+    NegateOut := NegateOut
+);
+
+ALU7: Alu1(
+    A := A[7],
+    B := B[7],
+    Ci := Carry[7],
+    Co := *,
+    Out := Out[7],
+    SumEnable := SumEnable,
+    XorEnable := XorEnable,
+    AndEnable := AndEnable,
+    NegateB := NegateB,
+    NegateOut := NegateOut
+);

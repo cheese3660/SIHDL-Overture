@@ -1,0 +1,53 @@
+module Memory.Counter8;
+import Memory.Register8 as Reg8;
+import MHG.Buffer as Buf;
+import MHG.FastBuffer as FastBuf;
+import Utilities.Relay8 as Rel8;
+import Utilities.Incrementer8 as Incrementer8;
+import MHG.Inverter as Inv;
+
+
+port in In: bit[7:0];
+port out Out: bit[7:0];
+
+port in Load: bit;
+port in Clock: bit;
+port in Reset: bit;
+
+signal InternalClock: bit;
+
+signal IntermediateIn: bit[7:0];
+signal GatedIn: bit[7:0];
+signal Incremented: bit[7:0];
+
+signal O := Out;
+
+
+Core: Reg8(
+    In := GatedIn,
+    Clock := InternalClock,
+    WE := b'1',
+    Out := O
+);
+
+Inc: Incrementer8(
+    In := O,
+    Out := Incremented
+);
+
+signal NLoad: bit;
+NegLoad: Inv(In := Load, Out := NLoad);
+
+LoadToII: Rel8(A := In, Gate := Load, B := IntermediateIn );
+IncToII: Rel8(A := Incremented, Gate := NLoad, B := IntermediateIn );
+
+// Reset circuitry
+signal NegativeReset: bit;
+
+NReset: Inv( In := Reset, Out := NegativeReset );
+GateInData: Rel8( A := IntermediateIn, Gate := NegativeReset, B := GatedIn);
+DelayReset: Buf(
+    In := Reset,
+    Out := InternalClock
+);
+RegularClock: FastBuf(In := Clock, Out := InternalClock);

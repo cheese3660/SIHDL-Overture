@@ -1,0 +1,101 @@
+/*
+    Purpose: 1 bit of an ALU with the control wires to do each of the operations that the overture ALU has
+*/
+module Alu.Alu1;
+import MHG.AndGate as AndGate;
+import MHG.Relay as Relay;
+import MHG.FastBuffer as FastBuffer;
+import MHG.XorGate as XorGate;
+
+// General purpose
+port in A: bit;
+port in B: bit;
+port in Ci: bit;
+port out Co: bit;
+port out Out: bit;
+
+// Control ports
+port in SumEnable: bit;
+port in XorEnable: bit;
+port in AndEnable: bit;
+
+port in NegateB: bit;
+port in NegateOut: bit;
+
+// Internal Signals, this is going to be based off of an instant carry adder for the record
+
+signal OutBus: bit;
+
+signal BModified: bit;
+
+signal ABXor: bit;
+signal ABAnd: bit;
+signal Sum: bit;
+
+signal PropagatedCarry: bit;
+
+// All the components/routing
+
+BNegate: XorGate(
+    A := NegateB,
+    B := B,
+    Out := BModified
+);
+
+ABXor: XorGate(
+    A := A,
+    B := BModified,
+    Out := ABXor
+);
+
+XorToBus: Relay(
+    A := ABXor,
+    Gate := XorEnable,
+    B := OutBus
+);
+
+ABAnd: AndGate<InputCount := 2>(
+    In := A .. BModified,
+    Out := ABAnd
+);
+
+AndToBus: Relay(
+    A := ABAnd,
+    Gate := AndEnable,
+    B := OutBus
+);
+
+PropagateCarry: Relay(
+    A := Ci,
+    Gate := ABXor,
+    B := PropagatedCarry
+);
+
+OutputCarry: FastBuffer(
+    In := PropagatedCarry,
+    Out := Co
+);
+
+OutputAndToCarry: FastBuffer(
+    In := ABAnd,
+    Out := Co
+);
+
+SumXor: XorGate(
+    A := Ci,
+    B := ABXor,
+    Out := Sum
+);
+
+SumToBus: Relay(
+    A := Sum,
+    Gate := SumEnable,
+    B := OutBus
+);
+
+// This is the final
+OutXor: XorGate(
+    A := OutBus,
+    B := NegateOut,
+    Out := Out
+);

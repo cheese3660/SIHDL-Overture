@@ -1,0 +1,72 @@
+module Condition.Condition;
+
+import Condition.Core as Core;
+import Utilities.Decoder3 as D3;
+import MHG.Relay as Relay;
+
+port in V: bit[7:0];
+port in O: bit[2:0];
+
+port out R: bit;
+
+signal Control: bit[7:0];
+signal Conditions: bit[7:0];
+
+Core: Core(
+    V := V,
+    C := Conditions
+);
+
+Select: D3(
+    Selection := O,
+    Out := Control
+);
+
+R0: Relay(
+    A := Conditions[0],
+    Gate := Control[0],
+    B := R
+);
+
+R1: Relay(
+    A := Conditions[1],
+    Gate := Control[1],
+    B := R
+);
+
+R2: Relay(
+    A := Conditions[2],
+    Gate := Control[2],
+    B := R
+);
+
+
+R3: Relay(
+    A := Conditions[3],
+    Gate := Control[3],
+    B := R
+);
+
+R4: Relay(
+    A := Conditions[4],
+    Gate := Control[4],
+    B := R
+);
+
+R5: Relay(
+    A := Conditions[5],
+    Gate := Control[5],
+    B := R
+);
+
+R6: Relay(
+    A := Conditions[6],
+    Gate := Control[6],
+    B := R
+);
+
+R7: Relay(
+    A := Conditions[7],
+    Gate := Control[7],
+    B := R
+);

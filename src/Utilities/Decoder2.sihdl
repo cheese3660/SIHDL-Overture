@@ -1,0 +1,44 @@
+// This is a general 2 bit decoder
+module Utilities.Decoder2;
+import MHG.Inverter as Inv;
+import MHG.Buffer as Buf;
+
+port in Selection: bit[1:0];
+port out Out: bit[3:0];
+
+signal Zero: bit;
+signal One: bit;
+signal Two: bit;
+signal Three: bit;
+
+// Alright let's set up the buffers/inverters
+N0: Buf(
+    In := Selection[0],
+    // And use our fancy new multi-out pins
+    Out => Zero,
+    Out => Two,
+);
+
+Y0: Inv(
+    In := Selection[0],
+    Out => One,
+    Out => Three,
+);
+
+N1: Buf(
+    In := Selection[1],
+    Out => Zero,
+    Out => One,
+);
+
+Y1: Inv(
+    In := Selection[1],
+    Out => Two,
+    Out => Three,
+);
+
+
+O0: Inv( In := Zero, Out := Out[0] );
+O1: Inv( In := One, Out := Out[1] );
+O2: Inv( In := Two, Out := Out[2] );
+O3: Inv( In := Three, Out := Out[3] );

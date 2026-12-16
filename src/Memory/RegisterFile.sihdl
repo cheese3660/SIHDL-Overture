@@ -1,0 +1,167 @@
+module Memory.RegisterFile;
+import Memory.Register8 as Reg;
+import MHG.FastBuffer as Buf;
+import MHG.Buffer as SlowBuf;
+import MHG.Relay as Rel;
+import MHG.Inverter as Inv;
+import Utilities.FastBuffer8 as Buf8;
+import Utilities.Relay8 as Rel8;
+import Utilities.Decoder3 as Dec3;
+// This models overtures register file with the operations that can be done on it
+// This is going to be one of the more complex things because of how overloaded overture's register system is...
+
+port in ImmediateIn: bit[5:0];
+port in AluIn: bit[7:0];
+port in IOIn: bit[7:0];
+port in Clock: bit;
+port in Copy: bit;
+port in Immediate: bit;
+port in Alu: bit;
+
+port in Reset: bit;
+
+port in CopySrc: bit[2:0];
+port in CopyDst: bit[2:0];
+
+port out R0Out: bit[7:0];
+port out R1Out: bit[7:0];
+port out R2Out: bit[7:0];
+port out R3Out: bit[7:0];
+port out IOOut: bit[7:0];
+
+
+// This is already gated through the clock
+port out IORead: bit;
+port out IOWrite: bit;
+
+
+// First the input bus which is decided based on the command
+signal InData: bit[7:0];
+signal InDataGated: bit[7:0];
+signal InternalClock: bit;
+
+// First the individual registers, we will wire them up later
+signal R0Value: bit[7:0];
+signal R1Value: bit[7:0];
+signal R2Value: bit[7:0];
+signal R3Value: bit[7:0];
+signal R4Value: bit[7:0];
+signal R5Value: bit[7:0];
+signal Write: bit[7:0];
+
+R0: Reg(
+    In := InDataGated,
+    Out := R0Value,
+    Clock := InternalClock,
+    WE := Write[0]
+);
+
+R1: Reg(
+    In := InDataGated,
+    Out := R1Value,
+    Clock := InternalClock,
+    WE := Write[1]
+);
+
+R2: Reg(
+    In := InDataGated,
+    Out := R2Value,
+    Clock := InternalClock,
+    WE := Write[2]
+);
+
+R3: Reg(
+    In := InDataGated,
+    Out := R3Value,
+    Clock := InternalClock,
+    WE := Write[3]
+);
+
+R4: Reg(
+    In := InDataGated,
+    Out := R4Value,
+    Clock := InternalClock,
+    WE := Write[4]
+);
+
+R5: Reg(
+    In := InDataGated,
+    Out := R5Value,
+    Clock := InternalClock,
+    WE := Write[5]
+);
+
+// Now let's do all the specific outputs
+R0Buf: Buf8(
+    In := R0Value,
+    Out := R0Out,
+);
+
+R1Buf: Buf8(
+    In := R1Value,
+    Out := R1Out,
+);
+
+R2Buf: Buf8(
+    In := R2Value,
+    Out := R2Out,
+);
+
+R3Buf: Buf8(
+    In := R3Value,
+    Out := R3Out,
+);
+
+// Now let's do the command based input/output buses
+signal SrcSelectPreGate: bit[7:0];
+signal SrcSelect: bit[7:0];
+signal DstSelectPreGate: bit[7:0];
+
+DSrc: Dec3( Selection := CopySrc, Out := SrcSelectPreGate );
+DDst: Dec3( Selection := CopyDst, Out := DstSelectPreGate );
+GSrc: Rel8( A := SrcSelectPreGate, Gate := Copy, B := SrcSelect );
+// The destination just goes to the write
+GDst: Rel8( A := DstSelectPreGate, Gate := Copy, B := Write );
+
+// Now let's get the internal bus relays working
+
+ImmID: Rel8( A := * .. ImmediateIn, Gate := Immediate, B := InData );
+AluID: Rel8( A := AluIn, Gate := Alu, B := InData );
+
+R0ID: Rel8( A := R0Value, Gate := SrcSelect[0], B := InData );
+R1ID: Rel8( A := R1Value, Gate := SrcSelect[1], B := InData );
+R2ID: Rel8( A := R2Value, Gate := SrcSelect[2], B := InData );
+R3ID: Rel8( A := R3Value, Gate := SrcSelect[3], B := InData );
+R4ID: Rel8( A := R4Value, Gate := SrcSelect[4], B := InData );
+R5ID: Rel8( A := R5Value, Gate := SrcSelect[5], B := InData );
+
+ImmW: Buf( In := Immediate, Out := Write[0] );
+AluW: Buf( In := Alu, Out := Write[3] );
+
+
+// Now time to wire up input/output
+IOID: Rel8( A := IOIn, Gate := SrcSelect[6], B := InData );
+IOOutBuf: Buf8( In := InDataGated, Out := IOOut );
+
+IOWE: Rel( A := Clock, Gate := Write[6], B := IOWrite );
+IORE: Rel( A := Clock, Gate := SrcSelect[6], B := IORead );
+
+// Now time to handle resets
+signal NegativeReset: bit;
+
+NReset: Inv( In := Reset, Out := NegativeReset );
+GateInData: Rel8( A := InData, Gate := NegativeReset, B := InDataGated);
+DelayReset: SlowBuf(
+    In := Reset,
+    Out := InternalClock
+);
+// We buffer the clock such that a reset only writes the registers
+RegularClock: Buf(In := Clock, Out := InternalClock);
+
+
+Rs0: Buf( In := Reset, Out := Write[0] );
+Rs1: Buf( In := Reset, Out := Write[1] );
+Rs2: Buf( In := Reset, Out := Write[2] );
+Rs3: Buf( In := Reset, Out := Write[3] );
+Rs4: Buf( In := Reset, Out := Write[4] );
+Rs5: Buf( In := Reset, Out := Write[5] );

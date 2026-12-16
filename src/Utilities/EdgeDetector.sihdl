@@ -1,0 +1,12 @@
+module Utilities.EdgeDetector;
+// Very simple rising edge detector
+import MHG.Inverter as Inv;
+import MHG.AndGate as And;
+
+port in In: bit;
+port out Out: bit;
+
+signal Neg: bit;
+
+Negate: Inv( In := In, Out := Neg );
+Detect: And<InputCount := 2>( In := Neg .. In, Out := Out );

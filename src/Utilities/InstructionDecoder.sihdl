@@ -1,0 +1,28 @@
+module Utilities.InstructionDecoder;
+import Utilities.Decoder2 as Dec2;
+
+port in Instruction: bit[7:0];
+
+port out Immediate: bit;
+port out ImmediateData: bit[5:0];
+
+port out Copy: bit;
+port out CopySrc: bit[2:0];
+port out CopyDst: bit[2:0];
+
+port out Alu: bit;
+port out AluOp: bit[2:0];
+
+port out Condition: bit;
+port out ConditionOp: bit[2:0];
+
+// All these are very easy to wire up as they come directly from the instruction
+// The rest comes from a decoder
+ImmediateData := Instruction[5:0];
+CopySrc := Instruction[5:3];
+CopyDst := Instruction[2:0];
+
+AluOp := Instruction[2:0];
+ConditionOp := Instruction[2:0];
+
+Decoder: Dec2( Selection := Instruction[7:6], Out := Condition .. Alu .. Copy .. Immediate );

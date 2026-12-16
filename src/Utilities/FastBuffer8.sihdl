@@ -1,0 +1,14 @@
+module Utilities.FastBuffer8;
+import MHG.FastBuffer as FB;
+
+port in In: bit[7:0];
+port out Out: bit[7:0];
+
+B0: FB( In := In[0], Out := Out[0] );
+B1: FB( In := In[1], Out := Out[1] );
+B2: FB( In := In[2], Out := Out[2] );
+B3: FB( In := In[3], Out := Out[3] );
+B4: FB( In := In[4], Out := Out[4] );
+B5: FB( In := In[5], Out := Out[5] );
+B6: FB( In := In[6], Out := Out[6] );
+B7: FB( In := In[7], Out := Out[7] );
